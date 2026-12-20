@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Split or Steal — Country vs. Country</title>
+    <meta
+      name="description"
+      content="3 rounds. 100 → 200 → 400 pts. Split or Steal against a stranger from another country."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <button class="brand" id="btnHome" type="button">
+        <span class="brand-icon">🗡</span>
+        <span>SPLIT OR STEAL</span>
+      </button>
+      <div class="topbar-actions">
+        <select id="countrySelect" class="pill-select" title="Your Country"></select>
+        <button id="btnBoard" class="pill-btn" type="button">Betrayal Board</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- HOME -->
+      <section id="viewHome" class="view active">
+        <div class="hero">
+          <div class="eyebrow">Country vs. Country · 3 Rounds · Zero Typing</div>
+          <h1><span class="c-green">SPLIT</span> or <span class="c-red">STEAL</span>.</h1>
+          <p class="subtitle">
+            Match with a stranger. One tap per round. Escalating pot:
+            <strong>100 → 200 → 400 pts</strong>.
+          </p>
+
+          <div class="rules-strip">
+            <div class="rule-pill"><span class="c-green">🤝 + 🤝</span> Split ½ each</div>
+            <div class="rule-pill"><span class="c-red">🗡</span> vs 🤝 Steal ALL</div>
+            <div class="rule-pill"><span class="dim">🗡 + 🗡</span> Both get 0</div>
+          </div>
+
+          <div class="cta-row">
+            <button id="btnPlayRandom" class="btn btn-red btn-lg" type="button">
+              ⚔ Play Random Stranger
+            </button>
+            <button id="btnChallengeFriend" class="btn btn-outline btn-lg" type="button">
+              🔗 Challenge Friend (?vs=)
+            </button>
+          </div>
+          <div class="karma-line" id="myKarmaLine"></div>
+        </div>
+
+        <div class="board-card">
+          <div class="board-head">
+            <h3>Live Country Betrayal Rate</h3>
+            <div class="seg-tabs">
+              <button class="seg active" id="tabStealHome" type="button">Biggest Backstabbers</button>
+              <button class="seg" id="tabTrustHome" type="button">Most Trustworthy</button>
+            </div>
+          </div>
+          <div class="rank-list" id="homeBoardList"></div>
+          <div class="rivalry-box" id="homeRivalries"></div>
+        </div>
+      </section>
+
+      <!-- QUEUE / INVITE -->
+      <section id="viewQueue" class="view">
+        <div class="queue-card">
+          <div class="spinner"></div>
+          <h2 id="queueTitle">Finding a stranger…</h2>
+          <p class="subtitle" id="queueSub">Pairing your country flag 1v1 right now.</p>
+          <div class="invite-box" id="inviteBox" hidden>
+            <div class="invite-url" id="inviteUrl"></div>
+            <button class="btn btn-gold btn-sm" id="btnCopyInvite" type="button">Copy ?vs= Link</button>
+          </div>
+          <button class="btn btn-ghost" id="btnCancelQueue" type="button">Cancel</button>
+        </div>
+      </section>
+
+      <!-- ARENA -->
+      <section id="viewArena" class="view">
+        <div class="arena-top">
+          <div class="round-tag" id="roundTag">Round 1 of 3</div>
+          <div class="pot-tag">POT: <strong id="potValue">100</strong></div>
+          <div class="timer-tag" id="arenaTimer">15s</div>
+        </div>
+
+        <div class="duel-stage">
+          <div class="fighter me">
+            <div class="bubble" id="bubbleMe" hidden></div>
+            <div class="flag-big" id="flagMe">🇮🇳</div>
+            <div class="fighter-name" id="nameMe">India</div>
+            <div class="karma-badge" id="karmaMe">😇 Rookie</div>
+            <div class="fighter-score" id="scoreMe">0</div>
+          </div>
+
+          <div class="vs-center">VS</div>
+
+          <div class="fighter opp">
+            <div class="bubble" id="bubbleOpp" hidden></div>
+            <div class="flag-big" id="flagOpp">🇺🇸</div>
+            <div class="fighter-name" id="nameOpp">USA</div>
+            <div class="karma-badge" id="karmaOpp">🎲 Wildcard</div>
+            <div class="grudge-pill" id="grudgePill" hidden>STOLE LAST ROUND!</div>
+            <div class="fighter-score" id="scoreOpp">0</div>
+          </div>
+        </div>
+
+        <div class="bluff-row" id="bluffRow"></div>
+
+        <div class="action-row" id="actionRow">
+          <button class="choice-btn split-btn" id="btnSplit" type="button">
+            <span class="choice-icon">🤝</span>
+            <span class="choice-label">SPLIT</span>
+            <span class="choice-sub" id="splitSub">Safe +50</span>
+          </button>
+          <button class="choice-btn steal-btn" id="btnSteal" type="button">
+            <span class="choice-icon">🗡</span>
+            <span class="choice-label">STEAL</span>
+            <span class="choice-sub" id="stealSub">All +100 or 0</span>
+          </button>
+        </div>
+
+        <div class="lock-status" id="lockStatus">Tap a bluff above, then lock your move.</div>
+
+        <div class="reveal-banner" id="revealBanner" hidden>
+          <div class="rev-moves" id="revMoves">🤝 vs 🗡</div>
+          <div class="rev-title" id="revTitle">BACKSTABBED!</div>
+          <div class="rev-pts" id="revPts">+0 vs +100</div>
+        </div>
+      </section>
+
+      <!-- RESULT -->
+      <section id="viewResult" class="view">
+        <div class="result-card">
+          <div class="res-badge" id="resBadge">COLD-BLOODED</div>
+          <h2 id="resHeadline">You won.</h2>
+          <div class="res-scoreline">
+            <span id="resMeLabel">🇮🇳 India</span>
+            <strong id="resScores">400 – 150</strong>
+            <span id="resOppLabel">USA 🇺🇸</span>
+          </div>
+          <div class="res-rounds" id="resRounds"></div>
+          <div class="res-country-line" id="resCountryLine"></div>
+
+          <div class="res-actions">
+            <button class="btn btn-red btn-lg" id="btnPlayAgain" type="button">⚔ Play Another Stranger</button>
+            <button class="btn btn-gold btn-lg" id="btnShareX" type="button">𝕏 Post to X</button>
+          </div>
+          <div class="res-sub-actions">
+            <button class="btn btn-outline btn-sm" id="btnSaveCard" type="button">⬇ Save Card PNG</button>
+            <button class="btn btn-ghost btn-sm" id="btnViewBoardAfter" type="button">Betrayal Board</button>
+          </div>
+        </div>
+        <canvas id="shareCanvas" width="1200" height="630" hidden></canvas>
+      </section>
+
+      <!-- FULL BOARD -->
+      <section id="viewBoard" class="view">
+        <button class="back-link" id="btnBackHome" type="button">← Back</button>
+        <div class="board-card">
+          <div class="board-head">
+            <h3>World Betrayal Board</h3>
+            <div class="seg-tabs">
+              <button class="seg active" id="tabStealFull" type="button">Biggest Backstabbers</button>
+              <button class="seg" id="tabTrustFull" type="button">Most Trustworthy</button>
+            </div>
+          </div>
+          <div class="rank-list" id="fullBoardList"></div>
+          <div class="rivalry-box" id="fullRivalries"></div>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" hidden></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
