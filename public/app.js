@@ -1,7 +1,9 @@
 import { COUNTRIES, BLUFF_EMOTES, ROUND_POTS } from './data.js';
+import { LANGUAGES, STRINGS, detectLanguage } from './i18n.js';
 
 const KARMA_KEY = 'backstab_my_karma';
 const COUNTRY_KEY = 'backstab_country';
+const LANG_KEY = 'backstab_lang';
 const ROUND_SECONDS = 15;
 
 function detectBrowserCountry() {
@@ -59,6 +61,7 @@ const state = {
   countryCode: localStorage.getItem(COUNTRY_KEY) || detectBrowserCountry(),
   myKarma: JSON.parse(localStorage.getItem(KARMA_KEY) || '{"splits":0,"steals":0,"streak":[]}'),
   sortMode: 'steal', // 'steal' | 'trust'
+  lang: detectLanguage(),
   mode: 'live', // 'live' (human vs human) | 'practice' (clearly labeled bot)
   roomCode: null,
   myRole: 'host',
@@ -247,21 +250,77 @@ function showBubble(side, text) {
   setTimeout(() => { el.hidden = true; }, 2400);
 }
 
+function t() {
+  return STRINGS[state.lang] || STRINGS.en;
+}
+
+function renderLangSelect() {
+  const sel = $('langSelect');
+  if (!sel) return;
+  sel.innerHTML = LANGUAGES.map(
+    (l) => `<option value="${l.code}" ${l.code === state.lang ? 'selected' : ''}>${l.label}</option>`
+  ).join('');
+  sel.onchange = () => {
+    state.lang = sel.value;
+    localStorage.setItem(LANG_KEY, state.lang);
+    applyLanguage();
+  };
+}
+
+function applyLanguage() {
+  const s = t();
+  document.documentElement.lang = state.lang;
+  const set = (id, text) => { const el = $(id); if (el && text) el.textContent = text; };
+  set('onlineLabel', s.online);
+  set('btnBoard', s.boardBtn);
+  set('heroEyebrow', s.eyebrow);
+  set('heroSplit', s.splitWord);
+  set('heroOr', s.orWord);
+  set('heroSteal', s.stealWord);
+  set('heroSub', s.subtitle);
+  set('rule1Text', s.rule1);
+  set('rule2Text', s.rule2);
+  set('rule3Text', s.rule3);
+  set('btnPlayRandom', s.playRandom);
+  set('btnChallengeFriend', s.challengeFriend);
+  set('homeBoardTitle', s.boardTitle);
+  set('tabStealHome', s.tabSteal);
+  set('tabTrustHome', s.tabTrust);
+  set('tabStealFull', s.tabSteal);
+  set('tabTrustFull', s.tabTrust);
+  set('btnCancelQueue', s.cancel);
+  set('btnBackHome', s.back);
+  set('btnShareX', s.postX);
+  set('btnSaveCard', s.savePng);
+  set('btnPlayAgain', s.playAgain);
+  set('btnViewBoardAfter', s.boardBtn);
+  set('lockStatus', s.lockPrompt);
+  const splitLbl = $('btnSplit')?.querySelector('.choice-label');
+  const stealLbl = $('btnSteal')?.querySelector('.choice-label');
+  if (splitLbl) splitLbl.textContent = s.splitWord;
+  if (stealLbl) stealLbl.textContent = s.stealWord;
+  const botBtn = $('btnPracticeBot');
+  if (botBtn) botBtn.textContent = s.practiceBot;
+  if ($('bluffRow')?.children.length) renderBluffButtons();
+}
+
 function renderBluffButtons() {
   const wrap = $('bluffRow');
+  const localized = t().bluffs || {};
   wrap.innerHTML = BLUFF_EMOTES.map(
-    (b) => `<button type="button" class="bluff-btn" data-id="${b.id}">${b.label}</button>`
+    (b) => `<button type="button" class="bluff-btn" data-id="${b.id}">${localized[b.id] || b.label}</button>`
   ).join('');
   wrap.querySelectorAll('.bluff-btn').forEach((btn) => {
     btn.onclick = () => {
       const emote = BLUFF_EMOTES.find((x) => x.id === btn.dataset.id);
       if (!emote) return;
-      showBubble('me', emote.label);
+      const label = localized[emote.id] || emote.label;
+      showBubble('me', label);
       if (state.mode === 'live' && state.roomCode) {
         fetch(`/api/rooms/${state.roomCode}/bluff`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ side: state.myRole, text: emote.label }),
+          body: JSON.stringify({ side: state.myRole, text: label }),
         }).catch(() => {});
       }
     };
@@ -678,12 +737,28 @@ function wire() {
   };
 }
 
+function connectPresence() {
+  try {
+    const es = new EventSource('/api/presence');
+    es.onmessage = (ev) => {
+      const msg = JSON.parse(ev.data);
+      const el = $('onlineCount');
+      if (el && typeof msg.online === 'number') {
+        el.textContent = Math.max(1, msg.online).toLocaleString();
+      }
+    };
+  } catch {}
+}
+
 function init() {
+  renderLangSelect();
   renderCountrySelect();
+  applyLanguage();
   renderBoards();
   wire();
   fetchStats();
   autoSelectCountry();
+  connectPresence();
 
   const vs = new URLSearchParams(window.location.search).get('vs');
   if (vs) joinFriendMatch(vs);

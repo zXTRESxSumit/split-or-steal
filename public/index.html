@@ -23,6 +23,8 @@
         <span>SPLIT OR STEAL</span>
       </button>
       <div class="topbar-actions">
+        <span class="online-pill" id="onlinePill" title="Live players currently on the site"><span class="online-dot"></span><span id="onlineCount">1</span> <span id="onlineLabel">online</span></span>
+        <select id="langSelect" class="pill-select" title="Language"></select>
         <select id="countrySelect" class="pill-select" title="Your Country"></select>
         <button id="btnBoard" class="pill-btn" type="button">Betrayal Board</button>
       </div>
@@ -32,17 +34,17 @@
       <!-- HOME -->
       <section id="viewHome" class="view active">
         <div class="hero">
-          <div class="eyebrow">Country vs. Country · 3 Rounds · Zero Typing</div>
-          <h1><span class="c-green">SPLIT</span> or <span class="c-red">STEAL</span>.</h1>
+          <div class="eyebrow" id="heroEyebrow">Country vs. Country · 3 Rounds · Zero Typing</div>
+          <h1><span class="c-green" id="heroSplit">SPLIT</span> <span id="heroOr">or</span> <span class="c-red" id="heroSteal">STEAL</span>.</h1>
           <p class="subtitle">
-            Match with a stranger. One tap per round. Escalating pot:
+            <span id="heroSub">Match with a stranger. One tap per round. Escalating pot:</span>
             <strong>100 → 200 → 400 pts</strong>.
           </p>
 
           <div class="rules-strip">
-            <div class="rule-pill"><span class="c-green">🤝 + 🤝</span> Split ½ each</div>
-            <div class="rule-pill"><span class="c-red">🗡</span> vs 🤝 Steal ALL</div>
-            <div class="rule-pill"><span class="dim">🗡 + 🗡</span> Both get 0</div>
+            <div class="rule-pill"><span class="c-green">🤝 + 🤝</span> <span id="rule1Text">Split ½ each</span></div>
+            <div class="rule-pill"><span class="c-red">🗡</span> <span id="rule2Text">vs 🤝 Steal ALL</span></div>
+            <div class="rule-pill"><span class="dim">🗡 + 🗡</span> <span id="rule3Text">Both get 0</span></div>
           </div>
 
           <div class="cta-row">
@@ -58,7 +60,7 @@
 
         <div class="board-card">
           <div class="board-head">
-            <h3>Live Country Betrayal Rate</h3>
+            <h3 id="homeBoardTitle">Live Country Betrayal Rate</h3>
             <div class="seg-tabs">
               <button class="seg active" id="tabStealHome" type="button">Biggest Backstabbers</button>
               <button class="seg" id="tabTrustHome" type="button">Most Trustworthy</button>
