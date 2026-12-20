@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: split-or-steal
+    runtime: node
+    buildCommand: ""
+    startCommand: node server.mjs
+    envVars:
+      - key: NODE_ENV
+        value: production
