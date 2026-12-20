@@ -56,9 +56,17 @@ function getRivalries() {
     .slice(0, 10);
 }
 
-// Real human-vs-human matchmaking queue
+// Real human-vs-human matchmaking queue + live online presence
 const queue = [];
 const rooms = new Map();
+const onlineClients = new Set();
+
+function broadcastOnline() {
+  const payload = `data: ${JSON.stringify({ online: onlineClients.size })}\n\n`;
+  for (const res of onlineClients) {
+    try { res.write(payload); } catch { onlineClients.delete(res); }
+  }
+}
 
 function createRoom(hostCountry, hostKarma) {
   const code = crypto.randomBytes(5).toString('hex');
@@ -132,7 +140,17 @@ http.createServer(async (req, res) => {
   const p = url.pathname;
 
   try {
-    if (p === '/api/health') return sendJson(res, 200, { ok: true, rooms: rooms.size, queued: queue.length });
+    if (p === '/api/health') return sendJson(res, 200, { ok: true, online: onlineClients.size, rooms: rooms.size, queued: queue.length });
+    if (p === '/api/presence' && req.method === 'GET') {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+      onlineClients.add(res);
+      broadcastOnline();
+      req.on('close', () => {
+        onlineClients.delete(res);
+        broadcastOnline();
+      });
+      return;
+    }
     if (p === '/api/region' && req.method === 'GET') {
       const cf = req.headers['cf-ipcountry'] || req.headers['x-vercel-ip-country'] || req.headers['x-country-code'] || '';
       const code = String(cf).toUpperCase();
